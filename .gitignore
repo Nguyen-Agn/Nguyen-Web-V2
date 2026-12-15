@@ -28,3 +28,10 @@ res/*
 
 # scratch scripts
 scripts/_*.mjs
+
+content.md
+
+NOTE.md
+AGENTS.md
+docs/*
+reports/*

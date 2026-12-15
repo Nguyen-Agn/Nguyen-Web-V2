@@ -1,8 +1,8 @@
 import { store } from '../runtime/store';
 
-// Sound: ON by default (only an explicit "off" is persisted). Browsers block autoplay and scroll/wheel is not a user activation,
-// so the toggle shows "on" and the main track starts at the FIRST pointerdown/keydown/touchend; the mp3 is fetched lazily at that
-// moment (nothing is requested before it). The AudioContext is created inside that gesture.
+// Sound: ON by default (only an explicit "off" is persisted). It starts on load when the browser allows autoplay; otherwise
+// (scroll/wheel is not a user activation) the toggle shows "on" and the main track starts at the FIRST pointerdown/keydown/touchend.
+// The mp3 is fetched lazily only once the AudioContext is running.
 const FILE = { main: '/audio/berrydeep-fashion-beauty-abstract-649784.mp3', case: '/audio/avelinemusic-ambient-soft-615314.mp3', tape: '/audio/audiocopper-tape-stop-639704.mp3' };
 const VOL = 0.3;
 let busy = false, ctx: AudioContext | undefined, master: GainNode, on = false, current: 'main' | 'case' | undefined, tape: Promise<AudioBuffer | undefined> | undefined;
@@ -95,6 +95,9 @@ export function initAudio() {
     enable().then(() => on && ac.abort());
   };
   gestures.forEach((g) => document.addEventListener(g, first, { signal: ac.signal, passive: true }));
+  // autoplay where the browser allows it (Chrome media engagement, Firefox allow-audio); a suspended ctx is reused by the first gesture.
+  // State check, not await resume(): without activation resume() can stay pending and keep `busy` stuck.
+  if (pref()) { ctx = new AudioContext(); master = ctx.createGain(); master.connect(ctx.destination); if (ctx.state === 'running') enable().then(() => on && ac.abort()); }
   document.addEventListener('visibilitychange', () => { if (on && ctx) document.hidden ? ctx.suspend() : ctx.resume(); });
   let last: Element | null = null, lastT = 0;
   document.addEventListener('pointerover', (e) => {
