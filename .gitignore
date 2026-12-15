@@ -1,31 +1,30 @@
-# build output
+# build output / generated
 dist/
-# generated types
 .astro/
+.vercel/
 
 # dependencies
 node_modules/
 
 # logs
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-
+*.log
 
 # environment variables
 .env
-.env.production
-
-# macOS-specific files
-.DS_Store
-
-# jetbrains setting folder
-.idea/
-.env
 .env.*
-node_modules/
-dist/
-.astro/
-.vercel/
+
+# OS / editor
+.DS_Store
+.idea/
+
+# private notes
 information.md
+research_notes/
+from-github.png
+
+# raw source assets: build only needs res/logo.png (scripts/sample-targets.mjs, og.mjs)
+res/*
+!res/logo.png
+
+# scratch scripts
+scripts/_*.mjs
