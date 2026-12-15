@@ -1,0 +1,37 @@
+---
+import { href, ui, type Lang } from '../i18n';
+import { projects } from '../data/site';
+import { story, kind, cta } from '../projects/content';
+import Visual from './Visual.astro';
+import '../styles/projects.css';
+
+const { lang } = Astro.props as { lang: Lang };
+const t = ui[lang];
+const nn = (i: number) => String(i + 1).padStart(2, '0');
+---
+<section id="projects" data-chapter="projects" style="--accent:#c65197" class="projects" data-count={projects.length}>
+  <div class="stage">
+    <h2>{t.projects}</h2>
+    <ol class="rail" aria-hidden="true">{projects.map((p, i) => <li><span>{nn(i)}</span></li>)}</ol>
+    <ol class="stack">
+      {projects.map((p, i) => (
+        <li class={`pcard ${p.engine ? 'game' : 'tool'}`} data-slug={p.slug} data-i={i}>
+          <article class="panel">
+            <span class="pidx" aria-hidden="true">{nn(i)}</span>
+            <div class="pvis">
+              <Visual p={p} sizes="(min-width: 768px) 62vw, 90vw" />
+              {!p.engine && <span class="chrome" aria-hidden="true"><i></i><i></i><i></i></span>}
+            </div>
+            <div class="body">
+              <p class="kind">{kind[p.slug][lang]} <span aria-hidden="true">· {nn(i)} / {nn(projects.length - 1)}</span></p>
+              <h3><a class="stretch" href={href(lang, `/projects/${p.slug}`)}>{p.name}</a></h3>
+              <p class="line">{story[p.slug].line[lang]}</p>
+              <ul class="chips">{p.stack.map((k) => <li>{k}</li>)}</ul>
+              <p class="links"><span class="cta" aria-hidden="true">{cta[lang]} →</span> <a class="ext" href={p.url} rel="noopener">{p.engine ? t.play : t.repo} ↗</a></p>
+            </div>
+          </article>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>

@@ -1,0 +1,24 @@
+---
+import { ui, type Lang } from '../i18n';
+import { accents, campus } from '../data/site';
+import Shot from '../gallery/Shot.astro';
+import '../styles/gallery.css';
+
+const { lang } = Astro.props as { lang: Lang };
+const t = ui[lang];
+---
+<section id="moments" data-chapter="hobbies" style={`--accent:${accents.hobbies};--n:${campus.length}`}>
+  <div class="m-stage" data-lb-group>
+    <div class="m-head">
+      <h2>{t.moments}</h2>
+      <p class="lead m-hint"><span class="fine">{t.momentsHint}</span><span class="coarse">{t.momentsHintTouch}</span></p>
+    </div>
+    <div class="m-view">
+      <div class="m-ring">
+        {campus.map((g) => <Shot class="m-item" src={g.src} alt={g.alt[lang]} widths={[480, 960]} sizes="(min-width: 768px) 420px, 68vw" />)}
+      </div>
+    </div>
+    <div class="m-trail" aria-hidden="true"></div>
+    <p class="m-cap" aria-hidden="true"><span class="n"></span><span class="t"></span></p>
+  </div>
+</section>

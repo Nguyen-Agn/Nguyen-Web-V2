@@ -1,0 +1,77 @@
+---
+import { href, ui, type Lang } from '../i18n';
+import { projects } from '../data/site';
+import { anature, anatureJava, story } from '../projects/content';
+import Visual from './Visual.astro';
+import Shot from '../gallery/Shot.astro';
+import { pixelMasks } from '../gallery/pixels';
+import '../styles/projects.css';
+import '../styles/gallery.css';
+
+const { lang, slug } = Astro.props as { lang: Lang; slug: string };
+const t = ui[lang];
+const i = projects.findIndex((x) => x.slug === slug);
+const p = projects[i];
+const s = story[slug];
+const prev = projects[(i + projects.length - 1) % projects.length];
+const next = projects[(i + 1) % projects.length];
+const shots = p.shots.filter((x) => x.src !== p.cover);
+---
+<article class="case" style="--accent:#c65197">
+  <p><a href={href(lang, '/') + '#projects'}>← {t.back}</a></p>
+  <header class="chead">
+    <div>
+      <h1>{p.name}</h1>
+      <p class="lead">{p.summary[lang]}</p>
+      <h2>{p.engine ? t.engine : t.stack}</h2>
+      <ul class="chips">{p.stack.map((k) => <li>{k}</li>)}</ul>
+      <p><a class="btn" href={p.url} rel="noopener">{p.engine ? t.play : t.repo} ↗</a></p>
+    </div>
+    <div class="hero-visual"><Visual p={p} hero sizes="(min-width: 1280px) 620px, 90vw" /></div>
+  </header>
+  <section class="story">
+    <div><h2>{t.problem}</h2><p>{s.problem[lang]}</p></div>
+    <div><h2>{t.solution}</h2><p>{s.solution[lang]}</p></div>
+    <div><h2>{t.result}</h2><p>{s.result[lang]}</p></div>
+  </section>
+  {slug === 'anature' && (
+    <section class="snippets" aria-label={t.code}>
+      <h2>{t.code}</h2>
+      <div><h3>Anature</h3><pre><code>{anature}</code></pre></div>
+      <div><h3>Java</h3><pre><code>{anatureJava}</code></pre></div>
+    </section>
+  )}
+  {p.engine && shots.length > 0 && (
+    <section class="gal" aria-label={t.gallery}>
+      <h2>{t.gallery}</h2>
+      <div class="px-grid" data-lb-group style={pixelMasks().map((u, k) => `--px${k}:${u}`).join(';')}>
+        {shots.map((x, k) => (
+          <figure class="px">
+            <Shot src={x.src} alt={x.alt[lang]} sizes="(min-width: 900px) 640px, 90vw" />
+            <figcaption aria-hidden="true">P1 · {String(k + 1).padStart(2, '0')}</figcaption>
+          </figure>
+        ))}
+      </div>
+    </section>
+  )}
+  {!p.engine && p.shots.length > 0 && (
+    <section class="gal" aria-label={t.gallery}>
+      <h2>{t.gallery}</h2>
+      <div class="tw" data-lb-group>
+        <div class="tw-track">
+          {p.shots.map((x) => (
+            <figure class="win" style={`--iw:${x.src.width}`}>
+              <div class="win-bar" aria-hidden="true"><i></i><i></i><i></i><span>{x.alt[lang]}</span></div>
+              <div class="win-body" style={`--ar:${x.src.width}/${x.src.height}`}><Shot src={x.src} alt={x.alt[lang]} sizes="(min-width: 900px) 880px, 90vw" /></div>
+            </figure>
+          ))}
+        </div>
+        <div class="tw-bar" aria-hidden="true"><i></i></div>
+      </div>
+    </section>
+  )}
+  <nav class="pn" aria-label={t.projects}>
+    <a rel="prev" href={href(lang, `/projects/${prev.slug}`)}>← {t.prev}: {prev.name}</a>
+    <a rel="next" href={href(lang, `/projects/${next.slug}`)}>{t.next}: {next.name} →</a>
+  </nav>
+</article>

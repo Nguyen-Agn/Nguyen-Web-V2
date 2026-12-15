@@ -1,0 +1,6 @@
+---
+import Base from '../../layouts/Base.astro';
+import Home from '../../components/Home.astro';
+import { site } from '../../data/site';
+---
+<Base lang="vi" title={`${site.name.vi} — ${site.role.vi}`} description={site.tagline.vi} path="/" page="home"><Home lang="vi" /></Base>

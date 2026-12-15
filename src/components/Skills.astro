@@ -1,0 +1,38 @@
+---
+import { ui, type Lang } from '../i18n';
+import { accents, projects, skills } from '../data/site';
+
+import '../styles/sections.css';
+const { lang } = Astro.props as { lang: Lang };
+const t = ui[lang];
+const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const used = (k: string) => projects.filter((p) => p.stack.some((s) => new RegExp(`\\b${esc(k)}\\b`, 'i').test(s)));
+const mono = (k: string) => (k.includes(' ') ? k.split(' ').map((w) => w[0]).join('') : k.length <= 2 ? k : k[0] + k[1].toLowerCase()).slice(0, 2);
+const ring = (n: number, r: number, off: number, i: number) => { const a = off + (i / n) * Math.PI * 2; return [r * Math.cos(a), 0.07 * Math.sin(i * 2.4), r * Math.sin(a)]; };
+const know = [...skills.know].sort((a, b) => used(b).length - used(a).length);
+const nodes = [
+  ...skills.enjoy.map((k, i) => ({ k, g: 'enjoy', p: ring(5, 0.42, 0.3, i) })),
+  ...know.map((k, i) => ({ k, g: 'know', p: i < 5 ? ring(5, 0.78, 1.1, i) : ring(6, 1.02, 0.2, i - 5) })),
+].map((n) => ({ ...n, id: `sk-${n.k.replace(/\W/g, '')}`, to: used(n.k) }));
+---
+<section id="skills" data-chapter="skills" style={`--accent:${accents.skills}`}>
+  <h2>{t.skills}</h2>
+  <p class="lead sk-hint">{t.skillsHint}</p>
+  <div class="constel" data-constel>
+    <svg class="c-lines" aria-hidden="true"></svg>
+    <ul class="c-proj" aria-hidden="true">
+      {projects.map((p, i) => <li data-p={ring(5, 0.57, 2.2, i).join(',')} data-slug={p.slug}><i></i><span>{p.name}</span></li>)}
+      <li data-p="0,0,0" data-slug="hub-enjoy" class="hub"><i></i><span>{t.enjoy}</span></li>
+      <li data-p="0.66,-0.05,-0.4" data-slug="hub-know" class="hub"><i></i><span>{t.know}</span></li>
+    </ul>
+    <ul class="c-list">
+      {nodes.map((n) => (
+        <li class="c-node" data-g={n.g} data-p={n.p.join(',')} data-to={n.to.length ? n.to.map((p) => p.slug).join(' ') : `hub-${n.g}`}>
+          <button type="button" aria-describedby={n.id}><b aria-hidden="true">{mono(n.k)}</b><span>{n.k}</span></button>
+          <span id={n.id} hidden data-tip>{n.to.length ? `${t.usedIn}: ${n.to.map((p) => p.name).join(', ')}` : `${n.g === 'enjoy' ? t.enjoy : t.know}`}</span>
+        </li>
+      ))}
+    </ul>
+    <div class="c-tip" aria-hidden="true"></div>
+  </div>
+</section>

@@ -1,0 +1,114 @@
+/* Shared: lightbox trigger */
+.lb-t { display: block; width: 100%; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: zoom-in; }
+.lb-t picture, .lb-t img { display: block; width: 100%; }
+.lb-t img { height: auto; } /* Astro adds width/height attributes: keep the ratio */
+.lb-t:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* Lightbox (native modal <dialog>, appended to body on demand) */
+.lb { position: fixed; inset: 0; width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: rgb(16 20 31 / .95); color: var(--text); display: grid; place-items: center; overscroll-behavior: contain; }
+.lb::backdrop { background: transparent; }
+.lb figure { margin: 0; display: grid; gap: .75rem; justify-items: center; max-width: 92vw; touch-action: pan-y pinch-zoom; }
+.lb img { max-width: 92vw; max-height: 78dvh; width: auto; border-radius: .5rem; opacity: 0; transform: scale(.97); transition: opacity .3s, transform .5s var(--ease-reveal); box-shadow: 0 0 80px -20px var(--accent, #73bed3); }
+.lb img[data-ready] { opacity: 1; transform: none; }
+.lb figcaption { color: var(--muted); font-size: .9rem; text-align: center; }
+.lb button { position: absolute; display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 50%; border: 1px solid var(--blue-2); background: var(--bg-1); color: var(--text); font: 1.6rem/1 var(--font-display); cursor: pointer; transition: border-color var(--dur-micro), background var(--dur-micro); }
+.lb button:hover { border-color: var(--blue-3); background: var(--blue-1); }
+.lb button:focus-visible { outline: 2px solid #73bed3; outline-offset: 3px; }
+.lb-x { top: 1rem; right: 1rem; }
+.lb-n { top: 50%; margin-top: -1.5rem; }
+.lb-p { left: 1rem; }
+.lb-q { right: 1rem; }
+@media (max-width: 767px) { .lb-n { top: auto; bottom: 1.2rem; margin: 0; } .lb-p { left: calc(50% - 3.5rem); } .lb-q { right: calc(50% - 3.5rem); } .lb img { max-height: 70dvh; } }
+@media (prefers-reduced-motion: no-preference) { .lb[open] { animation: lbin .25s ease-out; } }
+@keyframes lbin { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .lb img { transition: none; transform: none; } }
+
+/* Moments: default = plain grid (no JS, reduced motion). .m-on (set by gallery/moments.ts) = pinned 3D arc + trail. */
+#moments { min-height: 0; }
+.m-ring { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); gap: 1rem; margin-top: 2rem; }
+.m-item img { width: 100%; height: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: .5rem; }
+.m-trail, .m-cap, .m-hint { display: none; }
+.m-hint .coarse { display: none; }
+@media (pointer: coarse) { .m-hint .fine { display: none; } .m-hint .coarse { display: inline; } }
+
+#moments.m-on { height: calc(100svh + var(--n) * 38svh); max-width: none; padding: 0; }
+.m-on .m-stage { --w: clamp(15rem, 30vw, 27rem); position: sticky; top: 0; height: 100svh; overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; }
+.m-on .m-stage::before { content: ''; position: absolute; inset: auto 0 0; height: 55%; background: radial-gradient(ellipse 60% 70% at 50% 100%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%); pointer-events: none; }
+.m-on .m-head { position: absolute; z-index: 3; top: 5.5rem; left: clamp(1rem, 6vw, 6rem); right: clamp(1rem, 6vw, 6rem); pointer-events: none; }
+.m-on .m-head h2 { margin-bottom: .25rem; }
+.m-on .m-hint { display: block; margin: 0; font-size: .9rem; max-width: 30rem; }
+.m-on .m-view { position: absolute; inset: 0; perspective: 1500px; perspective-origin: 50% 46%; }
+.m-on .m-ring { position: absolute; left: 50%; top: 54%; width: 0; height: 0; display: block; margin: 0; transform-style: preserve-3d; will-change: transform; }
+.m-on .m-item { position: absolute; width: var(--w); left: calc(var(--w) / -2); top: calc(var(--w) * -.375); aspect-ratio: 4/3; border-radius: .75rem; overflow: hidden; backface-visibility: hidden; border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); box-shadow: 0 24px 50px -24px rgb(0 0 0 / .8); transition: border-color .3s, box-shadow .3s; will-change: opacity; }
+.m-on .m-item[data-front] { border-color: var(--accent); box-shadow: 0 0 70px -14px var(--accent); }
+.m-on .m-item img { border-radius: 0; }
+.m-on .m-trail { display: block; position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
+.m-trail div { position: absolute; left: 0; top: 0; width: clamp(6rem, 11vw, 10rem); aspect-ratio: 4/3; opacity: 0; border-radius: .5rem; overflow: hidden; border: 1px solid var(--accent); will-change: transform, opacity; }
+.m-trail img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.m-on .m-cap { display: flex; position: absolute; z-index: 3; left: 0; right: 0; bottom: 2.2rem; flex-direction: column; align-items: center; gap: .15rem; margin: 0; pointer-events: none; text-align: center; }
+.m-cap .n { font: 700 1.1rem var(--font-display); letter-spacing: .18em; color: var(--accent); }
+.m-cap .t { color: var(--text); font-size: .95rem; }
+@media (max-width: 767px) { .m-on .m-stage { --w: 66vw; } .m-on .m-head { top: 4.6rem; } .m-trail div { width: 6.5rem; } .m-on .m-cap { bottom: 1.4rem; } }
+
+/* Case study: game screenshots = pixel dissolve + CRT frame + hover tilt */
+.gal h2 { color: var(--text); font-size: 1.1rem; letter-spacing: .08em; text-transform: uppercase; }
+.px-grid { display: grid; gap: 1.25rem; margin-top: 1.25rem; }
+@media (min-width: 900px) { .px-grid { grid-template-columns: 1.5fr 1fr; } .px:first-child { grid-row: span 2; } .px:first-child :is(.lb-t, picture, img), .px:first-child .lb-t { height: 100%; } .px:first-child img { object-fit: cover; } }
+.px { position: relative; margin: 0; overflow: hidden; border: 2px solid var(--accent); border-radius: .7rem; background: #000; box-shadow: 0 0 36px -12px var(--accent); transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .3s var(--ease-micro), box-shadow .3s; }
+.px:hover { box-shadow: 0 0 56px -8px var(--accent); }
+.px img { width: 100%; height: auto; }
+.px::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgb(0 0 0 / .2) 0 1px, transparent 1px 3px), radial-gradient(ellipse at center, transparent 58%, rgb(0 0 0 / .5)); }
+.px figcaption { position: absolute; z-index: 2; top: .6rem; left: .6rem; padding: .15rem .5rem; font: 700 .7rem var(--font-display); letter-spacing: .14em; color: var(--text); background: rgb(16 20 31 / .8); border: 1px solid var(--accent); pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .px::before { content: ''; position: absolute; z-index: 1; left: 0; right: 0; top: 0; height: 28%; pointer-events: none; background: linear-gradient(transparent, rgb(255 255 255 / .07), transparent); transform: translateY(-100%); animation: crt 6s linear infinite; }
+  .js-px .px { opacity: 0; }
+  .js-px .px[data-in] { opacity: 1; mask-size: 100% 100%; mask-repeat: no-repeat; animation: pxin .9s step-end both; }
+}
+@keyframes crt { to { transform: translateY(360%); } }
+@keyframes pxin { 0% { mask-image: var(--px0); } 20% { mask-image: var(--px1); } 40% { mask-image: var(--px2); } 60% { mask-image: var(--px3); } 80% { mask-image: var(--px4); } 100% { mask-image: none; } }
+
+/* Case study: tool screenshots = app windows; desktop = pinned horizontal track with frame/image parallax */
+.tw { display: grid; gap: 1.5rem; margin-top: 1.25rem; }
+.win { margin: 0; overflow: hidden; border: 1px solid var(--blue-2); border-radius: .9rem; background: var(--bg-1); box-shadow: 0 30px 60px -30px rgb(0 0 0 / .8), 0 0 50px -22px var(--accent); }
+.win-bar { display: flex; align-items: center; gap: .4rem; padding: .6rem .9rem; background: linear-gradient(#1c2744, var(--blue-1)); border-bottom: 1px solid var(--blue-2); font: .75rem var(--font-display); color: var(--muted); }
+.win-bar i { width: .7rem; height: .7rem; border-radius: 50%; background: #ff5f57; }
+.win-bar i:nth-child(2) { background: #febc2e; }
+.win-bar i:nth-child(3) { background: #28c840; }
+.win-bar span { margin: 0 auto; padding-right: 2.6rem; }
+.win-body { overflow: hidden; background: #0c0f1a; }
+.tw-bar { display: none; }
+.tw-on { width: 100vw; margin: 1.25rem 0 0 calc(50% - 50vw); height: 100svh; overflow: hidden; display: flex; align-items: center; position: relative; }
+.tw-on .tw-track { display: flex; align-items: center; gap: 3rem; padding: 0 clamp(2rem, 8vw, 8rem); will-change: transform; }
+.tw-on .win { flex: none; width: min(calc(var(--iw) * 1.6px), 72vw, 62rem); } /* never blown up far past the source resolution */
+.tw-on .win-body { aspect-ratio: var(--ar); }
+.tw-on .win-body :is(.lb-t, picture, img) { height: 100%; }
+.tw-on .win-body img { object-fit: cover; will-change: transform; }
+.tw-on .tw-bar { display: block; position: absolute; left: clamp(2rem, 8vw, 8rem); right: clamp(2rem, 8vw, 8rem); bottom: 2.5rem; height: 3px; background: var(--blue-1); }
+.tw-bar i { display: block; height: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left; }
+
+/* Favorites: default = stacked figures (no JS, reduced motion). .f-on (gallery/favorites.ts) = pinned frames with clip-path wipes + pointer spotlight. */
+#favorites { min-height: 0; }
+.f-frames { display: grid; gap: 2rem; margin-top: 2rem; }
+.f-frame { position: relative; margin: 0; overflow: hidden; border-radius: .75rem; border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); background: #000; }
+.f-frame img { aspect-ratio: 3/2; object-fit: cover; }
+.f-frame figcaption { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; gap: .1rem; padding: 2.5rem 1.25rem 1rem; background: linear-gradient(transparent, rgb(16 20 31 / .85)); color: var(--text); font: 600 1.05rem var(--font-display); pointer-events: none; text-shadow: none; }
+.f-frame .n { font-size: .8rem; letter-spacing: .18em; color: var(--accent); }
+.f-hint .coarse { display: none; }
+@media (pointer: coarse) { .f-hint .fine { display: none; } .f-hint .coarse { display: inline; } }
+
+#favorites.f-on { height: calc(100svh + var(--n) * 55svh); max-width: none; padding: 0; }
+.f-on .f-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; --mx: 50%; --my: 50%; }
+.f-on .f-head { position: absolute; z-index: 5; top: 5.5rem; left: clamp(1rem, 6vw, 6rem); right: clamp(1rem, 6vw, 6rem); pointer-events: none; }
+.f-on .f-head h2 { margin-bottom: .25rem; }
+.f-on .f-hint { margin: 0; font-size: .9rem; max-width: 30rem; }
+.f-on .f-frames { position: absolute; left: 50%; top: 56%; width: min(92vw, 60rem); aspect-ratio: 3/2; max-height: 66svh; translate: -50% -50%; display: block; margin: 0; }
+.f-on .f-frame { position: absolute; inset: 0; border-radius: .5rem; will-change: clip-path, opacity; box-shadow: 0 30px 80px -30px rgb(0 0 0 / .9); }
+.f-on .f-frame:not(:first-child) { clip-path: inset(0 100% 0 0); } /* hidden until the first tick */
+.f-on .f-frame .lb-t, .f-on .f-frame picture, .f-on .f-frame img { height: 100%; }
+.f-on .f-frame img { will-change: transform; }
+/* spotlight: the frame is dimmed except around the pointer; only the front frame gets it */
+.f-on .f-frame::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; transition: opacity .4s; background: radial-gradient(circle 24rem at var(--mx) var(--my), transparent 0, rgb(16 20 31 / .4) 100%); }
+.f-on .f-frame[data-front]::after { opacity: 1; }
+@media (max-width: 767px) { .f-on .f-head { top: 4.6rem; } .f-on .f-frames { top: 58%; aspect-ratio: 1; max-height: 62svh; } .f-on .f-frame::after { background: radial-gradient(circle 14rem at 50% 50%, transparent 0, rgb(16 20 31 / .35) 100%); } }
+.f-hint { display: none; } /* the hint describes the pinned effect */
+.f-on .f-hint { display: block; }

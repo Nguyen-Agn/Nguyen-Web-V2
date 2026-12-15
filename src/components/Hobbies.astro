@@ -1,0 +1,35 @@
+---
+import { ui, type Lang } from '../i18n';
+import { accents, hobbies } from '../data/site';
+
+import '../styles/sections.css';
+const { lang } = Astro.props as { lang: Lang };
+const t = ui[lang];
+// simple line-art, one per hobby (viewBox 320x200); the group inside <g data-fx> is what the decay filter bends
+const art = [
+  '<path d="M60 160 L210 40 l24 24 L84 184 l-34 8z"/><path d="M210 40 l14-12 a10 10 0 0 1 14 0 l10 10 a10 10 0 0 1 0 14 l-14 12"/><path d="M60 160 l24 24M196 52 l24 24"/><path d="M40 118 c30-40 56 36 90 0 s60-30 80-6" stroke-dasharray="2 9"/><circle cx="256" cy="150" r="14"/><circle cx="224" cy="168" r="8"/><circle cx="270" cy="118" r="6"/>',
+  '<path d="M84 70 h152 c28 0 46 30 54 62 s-4 48-24 40 -30-30-44-30 H98 c-14 0-24 22-44 30 s-34-8-24-40 c8-32 26-62 54-62z"/><path d="M96 100 v28 M82 114 h28"/><circle cx="222" cy="102" r="7"/><circle cx="246" cy="122" r="7"/><path d="M146 114 h12 M170 114 h12"/><path d="M130 36 h8 v8 h-8z M150 24 h8 v8 h-8z M170 36 h8 v8 h-8z M150 48 h8 v8 h-8z"/>',
+  '<path d="M104 176 h112 M112 176 l6-22 h84 l6 22"/><path d="M118 154 c0-34 18-52 30-76 -10 2-20 8-26 16 l-14 14 c-6-8-4-18 4-26 l24-30 c10-14 34-18 52-6 22 14 34 46 34 108"/><circle cx="170" cy="62" r="3"/><path d="M150 100 c10 4 18 14 22 26" stroke-dasharray="2 8"/><path d="M60 40 l6 14 14 6-14 6-6 14-6-14-14-6 14-6z"/>',
+  '<path d="M160 56 c-26-20-68-22-100-8 v120 c32-14 74-12 100 8 26-20 68-22 100-8 V48 c-32-14-74-12-100 8z"/><path d="M160 56 v120"/><path d="M80 76 c16-4 52-6 66 6 M80 98 c16-4 52-6 66 6 M80 120 c16-4 52-6 66 6 M174 82 c14-12 50-10 66-6 M174 104 c14-12 50-10 66-6"/><path d="M262 28 l4 10 10 4-10 4-4 10-4-10-10-4 10-4z"/>',
+];
+---
+<section id="hobbies" data-chapter="hobbies" style={`--accent:${accents.hobbies}`}>
+  <h2>{t.hobbies}</h2>
+  <p class="lead hb-hint">{t.hobbyHint}</p>
+  <ul class="hobbies">
+    {hobbies.map((h, i) => (
+      <li class="hobby" data-hobby>
+        <svg viewBox="0 0 320 200" aria-hidden="true" focusable="false">
+          <filter id={`decay-${i}`} x="-10%" y="-10%" width="120%" height="120%">
+            <feTurbulence type="turbulence" baseFrequency="0.02" numOctaves="3" seed={4 + i} result="n" />
+            <feDisplacementMap in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="B" />
+          </filter>
+          <g data-fx={`decay-${i}`} fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" set:html={art[i]} />
+        </svg>
+        <h3>{h.name[lang]}</h3>
+        <p>{h.text[lang]}</p>
+      </li>
+    ))}
+  </ul>
+  <slot />
+</section>

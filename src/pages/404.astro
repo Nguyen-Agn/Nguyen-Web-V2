@@ -1,0 +1,11 @@
+---
+import Base from '../layouts/Base.astro';
+import { href, ui } from '../i18n';
+---
+<Base lang="en" title="404 — Thai Thanh Nguyen" description={ui.en.notFoundText} path="/" page="error">
+  <section class="nf">
+    <h1>404</h1>
+    <p class="lead" lang="en"><strong class="tag">{ui.en.notFound}.</strong> {ui.en.notFoundText} <a href={href('en')}>{ui.en.goHome}</a></p>
+    <p class="lead" lang="vi"><strong class="tag">{ui.vi.notFound}.</strong> {ui.vi.notFoundText} <a href={href('vi')}>{ui.vi.goHome}</a></p>
+  </section>
+</Base>

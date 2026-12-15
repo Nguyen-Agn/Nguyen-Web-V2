@@ -1,0 +1,9 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Project from '../../../components/Project.astro';
+import { projects, site } from '../../../data/site';
+export const getStaticPaths = () => projects.map((p) => ({ params: { slug: p.slug } }));
+const { slug } = Astro.params;
+const p = projects.find((x) => x.slug === slug)!;
+---
+<Base lang="vi" title={`${p.name} — ${site.name.vi}`} description={p.summary.vi} path={`/projects/${slug}`} page="case"><Project lang="vi" slug={slug!} /></Base>

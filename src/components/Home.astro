@@ -1,0 +1,56 @@
+---
+import { Picture } from 'astro:assets';
+import { href, ui, type Lang } from '../i18n';
+import Projects from './Projects.astro';
+import Skills from './Skills.astro';
+import Hobbies from './Hobbies.astro';
+import Contact from './Contact.astro';
+import Moments from './Moments.astro';
+import Favorites from './Favorites.astro';
+import { accents, milestones, site } from '../data/site';
+
+const { lang } = Astro.props as { lang: Lang };
+const t = ui[lang];
+const s = (c: keyof typeof accents) => `--accent:${accents[c]}`;
+---
+<section id="hero" data-chapter="hero" style={s('hero')}>
+  <div class="hero-copy">
+  <p class="role">{site.role[lang]}</p>
+  <h1>{site.name[lang]}</h1>
+  <p class="lead"><strong class="tag">{site.tagline[lang]}</strong></p>
+  <p class="lead">{site.about[lang]}</p>
+  </div>
+</section>
+
+<section id="journey" class="flight" data-chapter="journey" style={s('journey')}>
+  <div class="pin">
+    <h2>{t.journey}</h2>
+    <output class="year" aria-hidden="true">{milestones[0].date.slice(0, 4)}</output>
+    <ol class="timeline">
+      {milestones.map((m, i) => (
+        <li>
+          <time datetime={m.date}>{m.when[lang]}</time>
+          <h3>{m.title[lang]}</h3>
+          <p class="lead">{m.text[lang]}</p>
+          <p class="hint" aria-hidden="true">{t[`hint${i}` as 'hint0']}</p>
+        </li>
+      ))}
+    </ol>
+    {/* one transparent hit button per milestone, laid over the 3D shape and focusable; active only in its DWELL */}
+    {milestones.map((_, i) => <button class="hit" type="button" data-hit={i} aria-label={t[`hint${i}` as 'hint0']}></button>)}
+    <div class="orbit" aria-hidden="true">{['Hello', 'Xin chào', 'こんにちは', 'Bonjour', 'Hola', '안녕하세요'].map((g) => <span>{g}</span>)}</div>
+  </div>
+</section>
+<noscript><style>.flight{height:auto!important}.pin{position:static!important;height:auto!important}.timeline li{position:static!important;opacity:1!important}.year{display:none}</style></noscript>
+
+<Projects lang={lang} />
+
+<Skills lang={lang} />
+
+<Hobbies lang={lang} />
+
+<Moments lang={lang} />
+
+<Favorites lang={lang} />
+
+<Contact lang={lang} />

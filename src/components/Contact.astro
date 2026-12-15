@@ -1,0 +1,25 @@
+---
+import { ui, type Lang } from '../i18n';
+import { accents, site } from '../data/site';
+import { emailParts } from '../data/email';
+
+import '../styles/sections.css';
+const { lang } = Astro.props as { lang: Lang };
+const t = ui[lang];
+---
+<section id="contact" data-chapter="contact" style={`--accent:${accents.contact}`}>
+  <h2>{t.contact}</h2>
+  <div class="hole">
+    <div class="ring" aria-hidden="true"></div>
+    <div class="horizon">
+      <p class="lead">{t.contactLead}</p>
+      <p>
+        <button class="btn" type="button" data-email={emailParts} data-done={t.copied}>{t.copy}</button>
+        <output role="status" aria-live="polite"></output>
+      </p>
+      <ul class="plain">
+        {site.links.map((l) => <li><a href={l.url} rel="me noopener">{l.label}</a></li>)}
+      </ul>
+    </div>
+  </div>
+</section>

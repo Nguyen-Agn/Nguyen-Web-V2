@@ -1,0 +1,23 @@
+---
+import { Picture } from 'astro:assets';
+import type { projects } from '../data/site';
+import { anature, anatureJava } from '../projects/content';
+
+type P = (typeof projects)[number];
+const { p, hero = false, sizes } = Astro.props as { p: P; hero?: boolean; sizes: string };
+---
+{p.slug === 'anature' ? (
+  <div class="visual code" data-code data-a={anature} data-j={anatureJava} role="img" aria-label="Anature → Java">
+    <span class="lang" data-lang aria-hidden="true">Anature</span>
+    <pre aria-hidden="true"><code>{anature}</code></pre>
+  </div>
+) : p.video ? (
+  <div class="visual">
+    <video muted loop playsinline preload="none" poster="/media/review-poster.webp" controls={hero} aria-label="VisualAll demo">
+      <source src="/media/review.webm" type="video/webm" />
+      <source src="/media/review.mp4" type="video/mp4" />
+    </video>
+  </div>
+) : (
+  <div class="visual"><Picture src={p.cover} alt={hero ? p.name : ''} formats={['avif', 'webp']} fallbackFormat="webp" widths={[640, 1200]} sizes={sizes} loading={hero ? 'eager' : 'lazy'} /></div>
+)}

@@ -1,0 +1,25 @@
+---
+import { ui, type Lang } from '../i18n';
+import { accents, favorites } from '../data/site';
+import Shot from '../gallery/Shot.astro';
+import '../styles/gallery.css';
+
+const { lang } = Astro.props as { lang: Lang };
+const t = ui[lang];
+---
+<section id="favorites" data-chapter="hobbies" style={`--accent:${accents.hobbies};--n:${favorites.length}`}>
+  <div class="f-stage" data-lb-group>
+    <div class="f-head">
+      <h2>{t.favorites}</h2>
+      <p class="lead f-hint"><span class="fine">{t.favHint}</span><span class="coarse">{t.favHintTouch}</span></p>
+    </div>
+    <div class="f-frames">
+      {favorites.map((f, i) => (
+        <figure class="f-frame" data-i={i}>
+          <Shot src={f.src} alt={f.alt[lang]} widths={[480, 960, 1280]} sizes="(min-width: 768px) 62rem, 92vw" />
+          <figcaption><span class="n">{String(i + 1).padStart(2, '0')} / {String(favorites.length).padStart(2, '0')}</span>{f.caption[lang]}</figcaption>
+        </figure>
+      ))}
+    </div>
+  </div>
+</section>

@@ -1,0 +1,6 @@
+---
+import Base from '../layouts/Base.astro';
+import Home from '../components/Home.astro';
+import { site } from '../data/site';
+---
+<Base lang="en" title={`${site.name.en} — ${site.role.en}`} description={site.tagline.en} path="/" page="home"><Home lang="en" /></Base>
